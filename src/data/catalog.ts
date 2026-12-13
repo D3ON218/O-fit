@@ -24,7 +24,9 @@ export const catName = (id: Cat) => CATS.find((c) => c.id === id)!.name;
 export const pick = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 
 let uidN = 0;
-export const uid = (p = 'i') => `${p}${Date.now().toString(36)}${(uidN++).toString(36)}`;
+// The random tail keeps ids unique across devices now that closets sync between them.
+export const uid = (p = 'i') =>
+  `${p}${Date.now().toString(36)}${(uidN++).toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 let palN = 0;
 export const nextBg = () => PALETTE[palN++ % PALETTE.length];
