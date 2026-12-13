@@ -192,3 +192,11 @@ export function EmptyClosetIcon({ size = 22, color = '#06241A' }: P) {
     </Svg>
   );
 }
+
+export function CloudIcon({ size = 22, color = '#06241A' }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M7 19h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.4 9.1 5 5 0 0 0 7 19z" {...line(color, 2.4)} />
+    </Svg>
+  );
+}

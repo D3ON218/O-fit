@@ -28,6 +28,10 @@ En la salida de la terminal encontrarás opciones para abrir la aplicación en:
 
 Puedes empezar a desarrollar editando los archivos dentro del directorio **src/app**. Este proyecto utiliza [enrutamiento basado en archivos (file-based routing)](https://docs.expo.dev/router/introduction).
 
+## Sincronización en la nube
+
+El clóset se sincroniza entre dispositivos con Supabase y PowerSync. La configuración está en [docs/sincronizacion.md](docs/sincronizacion.md). Requiere un development build (no funciona en Expo Go).
+
 ## Obtener un proyecto limpio
 
 Cuando estés listo, ejecuta:

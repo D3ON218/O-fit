@@ -3,7 +3,8 @@ import { manipulateAsync, SaveFormat, type Action } from 'expo-image-manipulator
 
 import { uid } from '@/data/catalog';
 
-const dir = new Directory(Paths.document, 'prendas');
+export const PHOTO_DIR = new Directory(Paths.document, 'prendas');
+const dir = PHOTO_DIR;
 const MAX_DIMENSION = 1080;
 
 /**
@@ -48,4 +49,29 @@ export function deletePhoto(uri?: string) {
   } catch {
     // A missing file is already the state we want.
   }
+}
+
+/** The file name a stored photo is known by in the database and in cloud storage. */
+export function photoIdOf(uri?: string): string | null {
+  if (!uri || !uri.startsWith(dir.uri)) return null;
+  return uri.slice(dir.uri.length).replace(/^\/+/, '') || null;
+}
+
+export function photoFile(id: string) {
+  return new File(dir, id);
+}
+
+/** The local URI for a photo id, or undefined while it hasn't been downloaded yet. */
+export function photoUriOf(id?: string | null): string | undefined {
+  if (!id) return undefined;
+  try {
+    const f = photoFile(id);
+    return f.exists ? f.uri : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function ensurePhotoDir() {
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
 }
