@@ -44,13 +44,16 @@ La configuración completa de Supabase, PowerSync y Google está en [docs/sincro
 
 ```
 src/
-  app/          Pantallas (Expo Router): inicio, perfiles, main, administrar-perfiles, auth-callback
-  screens/      Vistas y capas: clóset, outfit, selector, detalle, cámara, favoritos, perfil
-  components/   Componentes compartidos: botones, íconos, formularios, panel de cuenta
-  store/        Estado del clóset (SQLite en móvil, almacenamiento local en web)
-  sync/         Supabase, PowerSync, sesión y sincronización de fotos
+  app/          View: pantallas (Expo Router): inicio, perfiles, main, administrar-perfiles, auth-callback
+  screens/      View: clóset, outfit, selector, detalle, cámara, favoritos, perfil
+  components/   View: botones, íconos, formularios, panel de cuenta
+  store/        ViewModel: useCloset() (SQLite en móvil, almacenamiento local en web)
+  domain/       Model: reglas de negocio (outfits, validación de cuentas)
+  data/         Model: tipos, catálogo y repositorio SQLite
+  sync/         Model + ViewModel: Supabase, PowerSync, useAccount() y fotos
   lib/          Fotos, galería y gesto de volver en Android
   theme/        Colores, tipografías y medidas
+plugins/        Plugin de Expo para firmar el APK release
 supabase/migrations/   Tablas, seguridad (RLS) y bucket de fotos
 powersync/             Sync Streams de PowerSync
 docs/                  Guías y aviso de privacidad
@@ -65,7 +68,17 @@ npx expo lint         # lint
 npx tsc --noEmit      # revisión de tipos
 ```
 
+## Generar el APK
+
+```bash
+npm run apk   # android/app/build/outputs/apk/release/app-release.apk
+```
+
+La firma con llave propia y la instalación están en [docs/distribucion.md](docs/distribucion.md).
+
 ## Documentación
 
+- [Arquitectura (MVVM), carpetas y flujo de datos](docs/arquitectura.md)
 - [Sincronización, cuentas y Google](docs/sincronizacion.md)
+- [Compilación y distribución del APK](docs/distribucion.md)
 - [Aviso de privacidad](docs/privacidad.md)

@@ -20,6 +20,7 @@ import { useSheet } from '@/components/sheet';
 import { Btn, Mega, Pill, Round, Tap } from '@/components/ui';
 import { CATS, pick } from '@/data/catalog';
 import type { Garment } from '@/data/types';
+import { drawGarment, drawOutfit, garmentsOf, isOutfitValid, missingCategories } from '@/domain/outfit';
 import { useCloset } from '@/store/closet';
 import { C, F, PALETTE, SIZES, SPRING } from '@/theme';
 
@@ -46,13 +47,13 @@ export function OutfitView({ onFavs }: { onFavs: (node: HostInstance) => void })
   const favRef = useRef<HostInstance>(null);
   const likeRef = useRef<HostInstance>(null);
 
-  const missing = CATS.filter((c) => !items.some((i) => i.cat === c.id));
+  const missing = missingCategories(items);
   const canGen = missing.length === 0;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   // A garment deleted from the closet can't stay on screen.
-  const valid = !!outfit && outfit.every((o) => items.some((i) => i.id === o.id));
+  const valid = isOutfitValid(outfit, items);
   /** The closet's current copy of a garment, so a rename shows up right away. */
   const live = (g: Garment) => items.find((i) => i.id === g.id) ?? g;
 
@@ -87,14 +88,12 @@ export function OutfitView({ onFavs }: { onFavs: (node: HostInstance) => void })
 
   /** A different garment than the one on screen for slab `i`, when there is one. */
   function draw(i: number) {
-    const pool = items.filter((x) => x.cat === CATS[i].id);
-    const opts = pool.filter((x) => !outfit?.[i] || x.id !== outfit[i].id);
-    return pick(opts.length ? opts : pool);
+    return drawGarment(items, CATS[i].id, outfit?.[i]);
   }
 
   /** Slot-machine flicker on one slab, landing on `final`. */
   function flick(i: number, final: Garment, steps: number) {
-    const pool = items.filter((x) => x.cat === CATS[i].id);
+    const pool = garmentsOf(items, CATS[i].id);
     return new Promise<void>((resolve) => {
       // Backup in case the frame timers get cleared, so the buttons never stay locked.
       setTimeout(resolve, steps * 70 + 300);
@@ -117,7 +116,7 @@ export function OutfitView({ onFavs }: { onFavs: (node: HostInstance) => void })
     if (rolling || !canGen) return;
     setRolling(true);
     setLiked(false);
-    const next = CATS.map((_, i) => draw(i));
+    const next = drawOutfit(items, outfit);
     setOutfit(next);
     await Promise.all(next.map((g, i) => flick(i, g, 8 + i * 5)));
     setRolling(false);

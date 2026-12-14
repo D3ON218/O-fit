@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-nati
 
 import { EyeIcon, EyeOffIcon, GoogleIcon } from '@/components/icons';
 import { useSheet } from '@/components/sheet';
+import { authErrorText, canSignIn, canSignUp, signUpHint } from '@/domain/account-rules';
 import { Btn, Tap } from '@/components/ui';
 import { useAccount, type SyncState } from '@/sync/account';
 import { C, F } from '@/theme';
@@ -85,29 +86,9 @@ export function AccountPanel({ onSignedOut }: { onSignedOut: () => void }) {
     );
   }
 
-  const emailOk = /.+@.+\..+/.test(email.trim());
-  const userOk = /^[a-z0-9._]{3,20}$/i.test(username.trim());
-  const ok =
-    mode === 'in'
-      ? emailOk && password.length >= 6
-      : name.trim().length > 0 && userOk && emailOk && password.length >= 6 && password === confirm;
-
-  const hint =
-    mode === 'up' && username.trim() && !userOk
-      ? 'El usuario debe tener de 3 a 20 letras, números, puntos o guiones bajos.'
-      : mode === 'up' && confirm && password !== confirm
-        ? 'Las contraseñas no coinciden.'
-        : null;
-
-  function errorText(e: unknown) {
-    const msg = (e as Error)?.message ?? '';
-    if (/invalid login/i.test(msg)) return 'Correo o contraseña incorrectos.';
-    if (/already registered/i.test(msg)) return 'Ya existe una cuenta con ese correo. Inicia sesión.';
-    if (/database error saving new user/i.test(msg)) return 'Ese nombre de usuario ya está ocupado. Prueba con otro.';
-    if (/email not confirmed/i.test(msg)) return 'Confirma tu correo con el enlace que te enviamos.';
-    if (/provider is not enabled/i.test(msg)) return 'El acceso con Google aún no está activado en Supabase.';
-    return msg || 'No se pudo conectar. Revisa tu internet.';
-  }
+  const form = { name, username, email, password, confirm };
+  const ok = mode === 'in' ? canSignIn(email, password) : canSignUp(form);
+  const hint = mode === 'up' ? signUpHint(form) : null;
 
   async function submit() {
     if (!ok || busy) return;
@@ -121,7 +102,7 @@ export function AccountPanel({ onSignedOut }: { onSignedOut: () => void }) {
         setConfirm('');
       }
     } catch (e) {
-      setNote(errorText(e));
+      setNote(authErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -134,7 +115,7 @@ export function AccountPanel({ onSignedOut }: { onSignedOut: () => void }) {
     try {
       await account.signInWithGoogle();
     } catch (e) {
-      setNote(errorText(e));
+      setNote(authErrorText(e));
     } finally {
       setBusy(false);
     }
