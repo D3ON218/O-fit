@@ -30,9 +30,9 @@ function input(p,ph,x,y,w,o={}){const f=box(p,'Campo '+ph,x,y,w,o.h||56,C.papel,
 for(const n of [...page.children]) n.remove();
 const S={};
 const ROW2=1100, GAP=470;
-txt(page,'O-fit · Prototipo (diseño original en Canva)',0,-140,{size:44,font:'Unbounded',style:'Black',color:C.bosque});
-txt(page,'Flujo principal: pantallas del prototipo original',0,-70,{size:22,style:'Bold',color:C.tinta,op:0.7});
-txt(page,'Pantallas que se agregaron en la app final (cuentas, perfiles y cámara)',0,ROW2-70,{size:22,style:'Bold',color:C.tinta,op:0.7});
+txt(page,'O-fit · Prototipo (diseño original en Canva)',0,-200,{size:44,font:'Unbounded',style:'Black',color:C.bosque});
+txt(page,'Flujo principal: pantallas del prototipo original',0,-110,{size:22,style:'Bold',color:C.tinta,op:0.7});
+txt(page,'Pantallas que se agregaron en la app final (cuentas, perfiles y cámara)',0,ROW2-110,{size:22,style:'Bold',color:C.tinta,op:0.7});
 
 function tabbar(p,cur,withAvatar=true){const y=844-34-14-66;const b=frame(p,'Barra inferior',14,y,362,66,C.bosque);b.cornerRadius=999;b.clipsContent=false;const T=[['closet','Clóset','hanger'],['outfit','Outfit','sparkle'],['sel','Selector','stack']];const aw=withAvatar?56:0;const tw=(362-12-aw)/3;T.forEach(([id,label,ic],i)=>{const on=id===cur;const t=box(b,'Tab '+label,6+i*tw,6,tw,54,on?C.lima:null,999,1,'HORIZONTAL',6);const col=on?C.tinta:C.menta;icon(t,ic,col,22);txt(t,label,0,0,{size:12,style:'ExtraBold',color:col})});if(withAvatar)avatar(b,'O',C.rosa,46,6+3*tw+6,10,'Tab Perfil');return b}
 function fab(p){return round(p,'plus',302,844-132-68,C.lima,C.tinta,'Botón agregar prenda',1,68)}
@@ -95,12 +95,12 @@ S.registro=cloud('14 · O-fit Cloud – Crear cuenta',GAP*5,'up');
 btn(s,'Eliminar (2)',20,750,165,'danger');btn(s,'Fusionar',195,750,175,'dark');S.admin=s}
 // ---------- Navegación del prototipo ----------
 const find=(s,name)=>s.findOne(n=>n.name===name);
-async function setR(node,actions){const mk=a=>({trigger:{type:'ON_CLICK'},actions:[a]});const old=a=>({trigger:{type:'ON_CLICK'},action:a});try{if(node.setReactionsAsync)await node.setReactionsAsync([mk(actions)]);else node.reactions=[mk(actions)]}catch(e){node.reactions=[old(actions)]}}
+async function setR(node,a){await node.setReactionsAsync([{trigger:{type:'ON_CLICK'},actions:[a]}])}
 const T={type:'SMART_ANIMATE',easing:{type:'EASE_IN_AND_OUT'},duration:0.35};
 const D={type:'DISSOLVE',easing:{type:'EASE_OUT'},duration:0.25};
 let wired=0,missing=[];
-async function go(s,name,dest,tr=T){const n=typeof name==='string'?find(s,name):name;if(!n||!dest){missing.push(s.name+' → '+name);return}await setR(n,{type:'NODE',destinationId:dest.id,navigation:'NAVIGATE',transition:tr,preserveScrollPosition:false});wired++}
-async function back(s,name){const n=find(s,name);if(!n){missing.push(s.name+' ← '+name);return}await setR(n,{type:'BACK'});wired++}
+async function go(s,name,dest,tr=T){const n=typeof name==='string'?find(s,name):name;if(!n||!dest){missing.push(s.name+' → '+name);return}if(dest.id===s.id)return;try{await setR(n,{type:'NODE',destinationId:dest.id,navigation:'NAVIGATE',transition:tr,preserveScrollPosition:false});wired++}catch(e){missing.push((n.name||name)+': '+e)}}
+async function back(s,name){const n=find(s,name);if(!n){missing.push(s.name+' ← '+name);return}try{await setR(n,{type:'BACK'});wired++}catch(e){missing.push(name+': '+e)}}
 async function tabs(s){await go(s,'Tab Clóset',S.torso,D);await go(s,'Tab Outfit',S.queTe,D);await go(s,'Tab Selector',S.selector,D);await go(s,'Tab Perfil',S.perfil)}
 await go(S.splash,'Botón Empezar',S.perfiles);
 for(const k of ['torso']){const s=S[k];await go(s,'Botón agregar prenda',S.camara);await tabs(s)}
