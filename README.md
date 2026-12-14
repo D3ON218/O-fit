@@ -1,64 +1,71 @@
-# Bienvenido a tu app de Expo 
+# O-fit
 
-Este es un proyecto de [Expo](https://expo.dev) creado con [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Tu clóset en el celular y un outfit nuevo cada mañana.
+
+O-fit es una app móvil (Expo / React Native) para fotografiar tus prendas, organizarlas por tipo y sortear outfits. Cada perfil tiene su propio clóset, y con una cuenta de **O-fit Cloud** todo se sincroniza entre tus dispositivos.
+
+## Funciones
+
+- **Clóset:** toma fotos de tus prendas o elígelas de la galería, recórtalas y clasifícalas en torso, piernas o calzado.
+- **Outfit:** sortea un outfit con una prenda de cada tipo, cambia una sola pieza y guarda tus favoritos.
+- **Selector:** carga varias fotos a la vez y clasifícalas después.
+- **Perfiles:** varias personas pueden compartir el celular, cada una con su clóset.
+- **Administrar perfiles:** elimina varios perfiles a la vez o fusiónalos en uno, conservando el nombre y la foto que elijas o poniendo unos nuevos.
+- **O-fit Cloud:** crea una cuenta (nombre, usuario, correo y contraseña) o entra con Google. Tus perfiles, prendas, fotos y outfits se sincronizan entre dispositivos y la app sigue funcionando sin internet.
+- **Al iniciar sesión** en un celular que ya tiene perfiles, la app pregunta si juntar todo, quedarse con lo de la cuenta o decidir perfil por perfil.
+
+## Tecnologías
+
+| Parte | Herramienta |
+| --- | --- |
+| App | Expo SDK 58, React Native, Expo Router, Reanimated |
+| Base de datos local | SQLite administrado por PowerSync |
+| Nube | Supabase (Auth, Postgres y Storage) |
+| Sincronización | PowerSync (Sync Streams) |
+| Inicio con Google | Supabase Auth (OAuth) con `expo-web-browser` |
 
 ## Primeros pasos
 
-1. Instala las dependencias
-```bash
-npm install
+1. Instala las dependencias:
+   ```bash
+   npm install
+   ```
+2. Copia `.env.example` a `.env.local` y llena los valores de Supabase y PowerSync. Sin ellos la app funciona igual, pero solo de forma local.
+3. Compila e instala la app en un teléfono Android o un emulador:
+   ```bash
+   npx expo run:android
+   ```
+   PowerSync usa SQLite nativo, así que **Expo Go no sirve**: hace falta un *development build*. Para compilar se necesita el Android SDK (Android Studio). Si no lo tienes, puedes compilar en la nube con `npx eas-cli@latest build --profile development --platform android`.
+4. Después de la primera compilación, los cambios de JavaScript se cargan solos con Metro (`npx expo start`). Solo hay que volver a compilar cuando cambia algo nativo, como una dependencia nueva o `app.json`.
+
+La configuración completa de Supabase, PowerSync y Google está en [docs/sincronizacion.md](docs/sincronizacion.md).
+
+## Estructura
 
 ```
-
-
-2. Inicia la aplicación
-```bash
-npx expo start
-
+src/
+  app/          Pantallas (Expo Router): inicio, perfiles, main, administrar-perfiles, auth-callback
+  screens/      Vistas y capas: clóset, outfit, selector, detalle, cámara, favoritos, perfil
+  components/   Componentes compartidos: botones, íconos, formularios, panel de cuenta
+  store/        Estado del clóset (SQLite en móvil, almacenamiento local en web)
+  sync/         Supabase, PowerSync, sesión y sincronización de fotos
+  lib/          Fotos, galería y gesto de volver en Android
+  theme/        Colores, tipografías y medidas
+supabase/migrations/   Tablas, seguridad (RLS) y bucket de fotos
+powersync/             Sync Streams de PowerSync
+docs/                  Guías y aviso de privacidad
 ```
 
-
-
-En la salida de la terminal encontrarás opciones para abrir la aplicación en:
-
-* Una [compilación de desarrollo (development build)](https://docs.expo.dev/develop/development-builds/introduction/)
-* Un [emulador de Android](https://docs.expo.dev/workflow/android-studio-emulator/)
-* Un [simulador de iOS](https://docs.expo.dev/workflow/ios-simulator/)
-* [Expo Go](https://expo.dev/go), un entorno de pruebas limitado para probar el desarrollo de aplicaciones con Expo
-
-Puedes empezar a desarrollar editando los archivos dentro del directorio **src/app**. Este proyecto utiliza [enrutamiento basado en archivos (file-based routing)](https://docs.expo.dev/router/introduction).
-
-## Sincronización en la nube
-
-El clóset se sincroniza entre dispositivos con Supabase y PowerSync. La configuración está en [docs/sincronizacion.md](docs/sincronizacion.md). Requiere un development build (no funciona en Expo Go).
-
-## Obtener un proyecto limpio
-
-Cuando estés listo, ejecuta:
+## Comandos útiles
 
 ```bash
-npm run reset-project
-
+npx expo start        # servidor de desarrollo
+npx expo run:android  # compilar e instalar en Android
+npx expo lint         # lint
+npx tsc --noEmit      # revisión de tipos
 ```
 
-Este comando moverá el código inicial al directorio **example** y creará un directorio **src/app** en blanco donde podrás empezar a desarrollar.
+## Documentación
 
-### Otros pasos de configuración
-
-* Para configurar ESLint para el análisis de código (linting), ejecuta `npx expo lint`, o sigue nuestra guía sobre ["Usar ESLint y Prettier"](https://docs.expo.dev/guides/using-eslint/).
-* Si deseas configurar pruebas unitarias, sigue nuestra guía sobre ["Pruebas unitarias con Jest"](https://docs.expo.dev/develop/unit-testing/).
-* Aprende más sobre la configuración de TypeScript en esta plantilla en nuestra guía sobre ["Usar TypeScript"](https://docs.expo.dev/guides/typescript/).
-
-## Aprende más
-
-Para aprender más sobre cómo desarrollar tu proyecto con Expo, revisa los siguientes recursos:
-
-* [Documentación de Expo](https://docs.expo.dev/): Aprende los fundamentos o profundiza en temas avanzados con nuestras [guías](https://docs.expo.dev/guides).
-* [Tutorial de aprendizaje de Expo](https://docs.expo.dev/tutorial/introduction/): Sigue un tutorial paso a paso donde crearás un proyecto que funciona en Android, iOS y la web.
-
-## Únete a la comunidad
-
-Únete a nuestra comunidad de desarrolladores que crean aplicaciones universales.
-
-* [Expo en GitHub](https://github.com/expo/expo): Explora nuestra plataforma de código abierto y contribuye.
-* [Comunidad de Discord](https://chat.expo.dev): Chatea con otros usuarios de Expo y haz preguntas.
+- [Sincronización, cuentas y Google](docs/sincronizacion.md)
+- [Aviso de privacidad](docs/privacidad.md)
