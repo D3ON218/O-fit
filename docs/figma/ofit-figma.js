@@ -47,16 +47,18 @@ const PIERNAS=[{name:'Jeans azules',kind:'pants',fill:'#5E86C4',bg:C.cielo},{nam
 {const s=screen('01 · Splash',C.bosque,0,0,true);const b1=ell(s,-90,-60,260,260,C.lima,1,'Blob lima');ell(s,270,600,220,220,C.rosa,1,'Blob rosa');const c=box(s,'Botón Empezar',70,297,250,250,C.menta,125,1,'VERTICAL',14);txt(c,'O-fit',0,0,{size:60,font:'Unbounded',style:'Black',color:C.bosque,ls:-3});pill(c,'Empezar',0,0,C.bosque,C.menta,40,15);txt(s,'Tu clóset en el celular y un outfit nuevo cada mañana.',24,770,{size:16,style:'SemiBold',color:C.menta,w:342,align:'CENTER',lh:22});S.splash=s}
 function closet(name,cur,list,x){const s=screen(name,C.menta,x,0);mega(s,'Mi\nclóset',20,70,50,C.bosque);const cp=pill(s,'14 prendas',0,138,C.bosque,C.menta,34,13);cp.x=370-cp.width;cats(s,cur,190,{torso:6,piernas:4,calzado:4});list.forEach((it,i)=>tile(s,it,i,20+(i%2)*180,266+Math.floor(i/2)*180));fab(s);tabbar(s,'closet');return s}
 S.torso=closet('02 · Clóset – Torso','torso',TORSO,GAP);
-S.piernas=closet('03 · Clóset – Piernas','piernas',PIERNAS,GAP*2);
+{const s=screen('03 · Outfit – ¿Qué te pones?',C.bosque,GAP*2,0,true);txt(s,'¿Qué te\npones?',20,70,{size:46,style:'ExtraBold',color:C.white,lh:44,upper:true,w:350});
+const Q=[['Torso',C.lima,20,150,313,163,[46,46,14,14]],['Piernas',C.sol,34,323,321,182,20],['Calzado',C.lila,54,515,314,130,65]];Q.forEach(([n,bg,x,y,w,h,r])=>{const b=box(s,'Bloque '+n,x,y,w,h,bg,r);txt(b,'?',0,0,{size:72,style:'ExtraBold',color:C.tinta})});
+btn(s,'Sortear outfit',20,661,350,'lime',{name:'Botón Sortear outfit',fs:18,h:57}).fills=solid(C.rosa);
+const tb=frame(s,'Barra inferior',14,756,362,66,C.tinta);tb.cornerRadius=999;[['Clóset',false],['Outfit',true],['Favoritos',false]].forEach(([l,on],i)=>{const t=box(tb,'Tab '+l,6+i*116.7,6,116.7,54,on?C.lima:null,999);txt(t,l,0,0,{size:15,style:'ExtraBold',color:on?C.tinta:C.white})});S.queTe=s}
 {const s=screen('04 · Detalle de prenda',C.rosa,GAP*3,0);round(s,'close',318,60,C.bosque,C.menta,'Botón cerrar');rect(s,20,126,350,420,C.white,36,0.22,'Foto prenda');garment(s,'sweater','#7FA6DC',300,45,186);pill(s,'Torso',20,566);mega(s,'Suéter\nazul',20,604,30,C.tinta);round(s,'pencil',318,606,C.white,C.tinta,'Botón cambiar nombre',0.45);txt(s,'Ilustración de ejemplo · Hace 3 días',20,676,{size:14,style:'SemiBold',color:C.tinta,op:0.75});btn(s,'Eliminar prenda',20,750,350,'danger',{ic:'trash'});S.detalle=s}
-{const s=screen('05 · Outfit – Sortear',C.rosa,GAP*4,0);mega(s,'Tu\noutfit',20,70,50,C.tinta);favBtn(s,2);const b=box(s,'Botón Sortear',83,320,224,224,C.lima,[126,100,106,118],1,'VERTICAL',4);mega(b,'Sortear',0,0,32,C.tinta);txt(b,'una de cada tipo',0,0,{size:14,style:'Bold',color:C.tinta});tabbar(s,'outfit');S.sortear=s}
-{const s=screen('06 · Outfit – Resultado',C.rosa,GAP*5,0);mega(s,'Tu\noutfit',20,70,50,C.tinta);favBtn(s,2);
+{const s=screen('05 · Outfit – Resultado',C.rosa,GAP*4,0);mega(s,'Tu\noutfit',20,70,50,C.tinta);favBtn(s,2);
 const SL=[{cat:'Torso',name:'Suéter azul',kind:'sweater',fill:'#7FA6DC',bg:C.lima,x:20,w:316,h:150,r:[60,60,26,26]},{cat:'Piernas',name:'Jeans azules',kind:'pants',fill:'#5E86C4',bg:C.sol,x:34,w:322,h:168,r:28},{cat:'Calzado',name:'Tenis blancos',kind:'sneaker',fill:'#F6EEDC',bg:C.lila,x:54,w:316,h:122,r:50}];let y=192;SL.forEach(o=>{const f=frame(s,'Prenda sorteada · '+o.cat,o.x,y,o.w,o.h,o.bg);radii(f,o.r);const gs=Math.min(o.h-16,130);garment(f,o.kind,o.fill,gs,18,(o.h-gs)/2);pill(f,o.cat,gs+30,o.h/2-34);txt(f,o.name,gs+30,o.h/2-2,{size:18,style:'ExtraBold',color:C.tinta,w:o.w-gs-100});round(f,'shuffle',o.w-62,o.h/2-22,C.tinta,C.tinta,'Cambiar solo '+o.cat.toLowerCase(),0.12,44);y+=o.h+10});
 btn(s,'Me gusta',20,666,150,'white',{ic:'heartLine'});btn(s,'Cambiar',180,666,190,'dark',{ic:'shuffle'});tabbar(s,'outfit');S.resultado=s}
-{const s=screen('07 · Favoritos',C.indigo,GAP*6,0,true);mega(s,'Favoritos',20,82,32,C.papel);round(s,'close',318,70,C.bosque,C.menta,'Botón cerrar favoritos');
+{const s=screen('06 · Favoritos',C.indigo,GAP*5,0,true);mega(s,'Favoritos',20,82,32,C.papel);round(s,'close',318,70,C.bosque,C.menta,'Botón cerrar favoritos');
 const FV=[{name:'Lunes de oficina',when:'Hoy',items:[['sweater','#7FA6DC',C.lima],['pants','#5E86C4',C.sol],['sneaker','#F6EEDC',C.lila]]},{name:'Viernes casual',when:'Ayer',items:[['tee','#FFFFFF',C.naranja],['shorts','#98B896',C.rosa],['loafer','#7A4B2A',C.cielo]]},{name:'Outfit 3',when:'Hace 1 semana',items:[['jacket','#4A4F55',C.cielo],['skirt','#E8D3B0',C.lima],['boot','#7A4B2A',C.sol]]}];
 FV.forEach((f,i)=>{const r=frame(s,'Favorito · '+f.name,20,150+i*96,350,84,C.papel);r.cornerRadius=28;f.items.forEach(([k,fill,bg],j)=>{const t=frame(r,'Miniatura',14+j*34,18,48,48,bg);t.cornerRadius=24;t.strokes=solid(C.papel);t.strokeWeight=3;garment(t,k,fill,38,5,5)});txt(r,f.name,132,20,{size:16,style:'ExtraBold',color:C.tinta});txt(r,f.when,132,44,{size:13,style:'SemiBold',color:C.tinta,op:0.6});round(r,'close',296,22,C.tinta,C.tinta,'Quitar de favoritos',0.1,40)});S.favs=s}
-{const s=screen('08 · Selector',C.indigo,GAP*7,0,true);mega(s,'Selector',20,82,40,C.papel);const cp=pill(s,'3 pendientes',0,86,C.lima,C.tinta,34,13);cp.x=370-cp.width;
+{const s=screen('07 · Selector',C.indigo,GAP*6,0,true);mega(s,'Selector',20,82,40,C.papel);const cp=pill(s,'3 pendientes',0,86,C.lima,C.tinta,34,13);cp.x=370-cp.width;
 const n=frame(s,'Siguiente foto',58,168,290,350,C.cielo);n.cornerRadius=40;n.rotation=-5;garment(n,'pants','#5E86C4',160,65,95);
 const c=frame(s,'Foto a clasificar',50,160,290,350,C.rosa);c.cornerRadius=40;c.rotation=4;garment(c,'tee','#FFFFFF',170,60,80);const tg=pill(c,'Importada hoy',0,296,C.bosque,C.menta,30,13);tg.x=(290-tg.width)/2;const st=pill(c,'Guardar',176,22,C.lima,C.tinta,34,14);st.rotation=-10;
 let x=20;[['Torso',true],['Piernas',false],['Calzado',false]].forEach(([l,on])=>{const f=box(s,'Chip '+l,x,556,110,44,on?C.lima:C.white,99,on?1:0.12);txt(f,l,0,0,{size:15,style:'ExtraBold',color:on?C.tinta:C.papel});x+=120});
@@ -99,14 +101,13 @@ const D={type:'DISSOLVE',easing:{type:'EASE_OUT'},duration:0.25};
 let wired=0,missing=[];
 async function go(s,name,dest,tr=T){const n=typeof name==='string'?find(s,name):name;if(!n||!dest){missing.push(s.name+' → '+name);return}await setR(n,{type:'NODE',destinationId:dest.id,navigation:'NAVIGATE',transition:tr,preserveScrollPosition:false});wired++}
 async function back(s,name){const n=find(s,name);if(!n){missing.push(s.name+' ← '+name);return}await setR(n,{type:'BACK'});wired++}
-async function tabs(s){await go(s,'Tab Clóset',S.torso,D);await go(s,'Tab Outfit',S.sortear,D);await go(s,'Tab Selector',S.selector,D);await go(s,'Tab Perfil',S.perfil)}
+async function tabs(s){await go(s,'Tab Clóset',S.torso,D);await go(s,'Tab Outfit',S.queTe,D);await go(s,'Tab Selector',S.selector,D);await go(s,'Tab Perfil',S.perfil)}
 await go(S.splash,'Botón Empezar',S.perfiles);
-for(const k of ['torso','piernas']){const s=S[k];await go(s,'Categoría Torso',S.torso,D);await go(s,'Categoría Piernas',S.piernas,D);await go(s,'Botón agregar prenda',S.camara);await tabs(s)}
+for(const k of ['torso']){const s=S[k];await go(s,'Botón agregar prenda',S.camara);await tabs(s)}
 for(const n of S.torso.findAll(n=>n.name.startsWith('Prenda · ')))await go(S.torso,n,S.detalle);
-for(const n of S.piernas.findAll(n=>n.name.startsWith('Prenda · ')))await go(S.piernas,n,S.detalle);
 await back(S.detalle,'Botón cerrar');await back(S.detalle,'Botón Eliminar prenda');
-await go(S.sortear,'Botón Sortear',S.resultado);await go(S.sortear,'Botón favoritos',S.favs);await tabs(S.sortear);
-await go(S.resultado,'Botón favoritos',S.favs);await go(S.resultado,'Botón Me gusta',S.favs);await go(S.resultado,'Botón Cambiar',S.sortear,D);await tabs(S.resultado);
+await go(S.queTe,'Botón Sortear outfit',S.resultado);await go(S.queTe,'Tab Clóset',S.torso,D);await go(S.queTe,'Tab Favoritos',S.favs);
+await go(S.resultado,'Botón favoritos',S.favs);await go(S.resultado,'Botón Me gusta',S.favs);await go(S.resultado,'Botón Cambiar',S.queTe,D);await tabs(S.resultado);
 await back(S.favs,'Botón cerrar favoritos');
 await go(S.selector,'Botón Guardar en Torso',S.torso,D);await tabs(S.selector);
 await go(S.perfiles,'Perfil Oswaldo',S.torso);await go(S.perfiles,'Perfil Ana',S.torso);await go(S.perfiles,'Perfil Luis',S.torso);await go(S.perfiles,'Nuevo perfil',S.crear);await go(S.perfiles,'Link Administrar perfiles',S.admin);
