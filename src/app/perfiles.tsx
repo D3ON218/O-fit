@@ -73,6 +73,13 @@ export default function Perfiles() {
             </View>
           </Rise>
         )}
+        {!showForm && profiles.length > 1 && (
+          <Rise i={2} style={styles.manageWrap}>
+            <Tap onPress={() => router.push('/administrar-perfiles')} style={styles.manage}>
+              <Text style={styles.manageText}>Administrar perfiles</Text>
+            </Tap>
+          </Rise>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -87,6 +94,9 @@ const styles = StyleSheet.create({
   cell: { width: '50%', alignItems: 'center' },
   tile: { alignItems: 'center', gap: 10, maxWidth: 150 },
   lastRing: { borderWidth: 4, borderColor: C.bosque },
+  manageWrap: { alignItems: 'center' },
+  manage: { paddingVertical: 10, paddingHorizontal: 18 },
+  manageText: { fontFamily: F.bodyHeavy, fontSize: 15, color: C.bosque, textDecorationLine: 'underline' },
   name: { fontFamily: F.bodyHeavy, fontSize: 16, color: C.bosque, textAlign: 'center' },
   add: {
     width: 104,

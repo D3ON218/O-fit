@@ -203,7 +203,9 @@ export function OutfitView({ onFavs }: { onFavs: (node: HostInstance) => void })
             area && (
               <Animated.View style={[styles.blob, { backgroundColor: canGen ? C.lima : 'rgba(6,36,26,0.14)' }, blobStyle]}>
                 <Tap onPress={sortear} squash={0.96} style={styles.blobTap} accessibilityLabel="Sortear outfit">
-                  <Text style={styles.blobTitle}>{canGen ? 'Sortear' : 'Faltan prendas'}</Text>
+                  <Text style={[styles.blobTitle, !canGen && styles.blobTitleSmall]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    {canGen ? 'Sortear' : 'Faltan prendas'}
+                  </Text>
                   <Text style={styles.blobSub}>{canGen ? 'una de cada tipo' : 'Agrega torso, piernas y calzado'}</Text>
                 </Tap>
               </Animated.View>
@@ -348,6 +350,8 @@ const styles = StyleSheet.create({
   blob: { position: 'absolute', overflow: 'hidden' },
   blobTap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 24 },
   blobTitle: { fontFamily: F.display, fontSize: 30, letterSpacing: -1.2, textTransform: 'uppercase', color: C.tinta, textAlign: 'center' },
+  /** "Faltan prendas" is longer than "Sortear": a smaller size keeps PRENDAS on one line inside the circle. */
+  blobTitleSmall: { fontSize: 23, letterSpacing: -0.8 },
   blobSub: { fontFamily: F.bodyBold, fontSize: 14, lineHeight: 18, color: C.tinta, textAlign: 'center' },
   stack: { flex: 1 },
   slab: {

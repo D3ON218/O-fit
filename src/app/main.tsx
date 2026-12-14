@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -9,6 +9,7 @@ import { CircleReveal, measure, RiseProvider, type Radii, type Rect, type Reveal
 import { TabBar, type TabId } from '@/components/tab-bar';
 import { Tap } from '@/components/ui';
 import type { Cat, Garment } from '@/data/types';
+import { useBack } from '@/lib/back';
 import { CaptureOverlay } from '@/screens/capture-overlay';
 import { ClosetView } from '@/screens/closet-view';
 import { DetailOverlay } from '@/screens/detail-overlay';
@@ -111,6 +112,17 @@ export default function Main() {
 
   const closeOverlay = () => setOverlay(null);
 
+  // Android back gesture: overlays close themselves; from another tab go back to the closet; from the closet, leave.
+  const focused = useIsFocused();
+  useBack(() => {
+    if (overlay) return true;
+    if (tab !== 'closet') {
+      goTab('closet', null);
+      return true;
+    }
+    return false;
+  }, focused);
+
   // Signing out or deleting the profile sends you back to the picker.
   if (!profile) return <Redirect href="/perfiles" />;
 
@@ -181,7 +193,13 @@ export default function Main() {
         <FavoritesOverlay from={overlay.from} back={() => measure({ current: overlay.node })} onClosed={closeOverlay} />
       )}
       {overlay?.type === 'profile' && (
-        <ProfileOverlay profile={profile} from={overlay.from} back={() => measure({ current: overlay.node })} onClosed={closeOverlay} />
+        <ProfileOverlay
+          profile={profile}
+          from={overlay.from}
+          back={() => measure({ current: overlay.node })}
+          onClosed={closeOverlay}
+          onManage={() => router.push('/administrar-perfiles')}
+        />
       )}
     </View>
   );

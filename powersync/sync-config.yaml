@@ -1,0 +1,13 @@
+# PowerSync Sync Streams for O-fit.
+# Paste this into the PowerSync dashboard (Sync Streams) or deploy it with the PowerSync CLI.
+# Each account downloads only its own profiles, garments and saved outfits.
+config:
+  edition: 3
+
+streams:
+  closet:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE user_id = auth.user_id()
+      - SELECT * FROM garments WHERE user_id = auth.user_id()
+      - SELECT * FROM favorites WHERE user_id = auth.user_id()

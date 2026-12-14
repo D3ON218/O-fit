@@ -12,6 +12,7 @@ import { measure, MorphLayer, Rise, wait, type MorphHandle, type Radii, type Rec
 import { Btn, Mega, Pill, Round, Tap, Txt } from '@/components/ui';
 import { CATS, FILLS, KINDS, nextBg, pick, uid } from '@/data/catalog';
 import type { Cat, Garment } from '@/data/types';
+import { useBack } from '@/lib/back';
 import { explainDenied, pickOne } from '@/lib/media';
 import { persistPhoto } from '@/lib/photos';
 import { useCloset } from '@/store/closet';
@@ -130,6 +131,12 @@ export function CaptureOverlay({ from, back, onSaved, onClosed }: Props) {
   const cropBtnRef = useRef<HostInstance>(null);
   const flash = useSharedValue(0);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
+
+  useBack(() => {
+    if (isCropping) setIsCropping(false);
+    else if (has('cat')) run(() => pop('cat', photo ? (confirmRef.current ?? galRef.current) : shutterRef.current));
+    else closeAll();
+  });
 
   async function openCat(node: HostInstance | null, fromColor: string) {
     const r = node ? await measure({ current: node }) : null;

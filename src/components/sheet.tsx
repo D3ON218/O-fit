@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, Mega, Txt } from '@/components/ui';
+import { useBack } from '@/lib/back';
 import { C, F } from '@/theme';
 
 type PromptOpts = { title: string; message?: string; value?: string; placeholder?: string; confirmLabel?: string };
@@ -54,6 +55,10 @@ function SheetView({ req, onDone }: { req: Request; onDone: () => void }) {
     const t = setTimeout(() => input.current?.focus(), 80);
     return () => clearTimeout(t);
   }, []);
+
+  useBack(() => {
+    finish(false);
+  });
 
   function finish(ok: boolean) {
     if (settled.current) return;

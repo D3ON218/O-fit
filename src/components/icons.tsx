@@ -192,3 +192,51 @@ export function EmptyClosetIcon({ size = 22, color = '#06241A' }: P) {
     </Svg>
   );
 }
+
+export function CloudIcon({ size = 22, color = '#06241A' }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M7 19h10.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.4 9.1 5 5 0 0 0 7 19z" {...line(color, 2.4)} />
+    </Svg>
+  );
+}
+
+export function EyeIcon({ size = 22, color = '#06241A' }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" {...line(color, 2.2)} />
+      <Circle cx={12} cy={12} r={3} {...line(color, 2.2)} />
+    </Svg>
+  );
+}
+
+export function EyeOffIcon({ size = 22, color = '#06241A' }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5" {...line(color, 2.2)} />
+      <Path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" {...line(color, 2.2)} />
+    </Svg>
+  );
+}
+
+/** Google's "G" mark, for the sign-in button. */
+export function GoogleIcon({ size = 20 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 48 48">
+      <Path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
+      <Path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z" />
+      <Path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
+      <Path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
+    </Svg>
+  );
+}
+
+export function UsersIcon({ size = 22, color = '#06241A' }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={9} cy={8} r={3.5} {...line(color, 2.2)} />
+      <Path d="M2.5 20c1-3.4 3.6-5.2 6.5-5.2s5.5 1.8 6.5 5.2" {...line(color, 2.2)} />
+      <Path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c1.8.7 3 2.4 3.6 5.4" {...line(color, 2.2)} />
+    </Svg>
+  );
+}

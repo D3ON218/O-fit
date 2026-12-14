@@ -10,6 +10,7 @@ import { useSheet } from '@/components/sheet';
 import { Btn, Mega, Pill, Round, Txt } from '@/components/ui';
 import { catName, relativeDay } from '@/data/catalog';
 import type { Garment } from '@/data/types';
+import { useBack } from '@/lib/back';
 import { useCloset } from '@/store/closet';
 import { C, EASE, F, SIZES } from '@/theme';
 
@@ -31,6 +32,10 @@ export function DetailOverlay({ item, from, radii, back, onClosed }: Props) {
   const sheet = useSheet();
   const [ask, setAsk] = useState(false);
   const name = items.find((i) => i.id === item.id)?.name ?? item.name;
+
+  useBack(() => {
+    close();
+  });
 
   async function rename() {
     const next = await sheet.prompt({ title: 'Cambiar nombre', value: name, placeholder: 'Nombre de la prenda' });

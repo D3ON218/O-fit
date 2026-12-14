@@ -8,6 +8,7 @@ import { CloseIcon } from '@/components/icons';
 import { MorphLayer, Rise, type MorphHandle, type Rect } from '@/components/motion';
 import { Mega, Round, Tap } from '@/components/ui';
 import { relativeDay } from '@/data/catalog';
+import { useBack } from '@/lib/back';
 import { useCloset } from '@/store/closet';
 import { C, EASE, F, SIZES } from '@/theme';
 
@@ -23,6 +24,10 @@ export function FavoritesOverlay({ from, back, onClosed }: Props) {
   const { favs, removeFav } = useCloset();
   const morph = useRef<MorphHandle>(null);
   const busy = useRef(true);
+
+  useBack(() => {
+    close();
+  });
 
   async function close() {
     if (busy.current) return;

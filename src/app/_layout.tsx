@@ -9,7 +9,9 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SheetProvider } from '@/components/sheet';
+import { SignInChoice } from '@/components/sign-in-choice';
 import { ClosetProvider, useCloset } from '@/store/closet';
+import { AccountProvider } from '@/sync/account';
 import { C } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -37,6 +39,7 @@ function Root() {
     <>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: C.bosque } }} />
+      <SignInChoice />
     </>
   );
 }
@@ -44,11 +47,13 @@ function Root() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
-      <ClosetProvider>
-        <SheetProvider>
-          <Root />
-        </SheetProvider>
-      </ClosetProvider>
+      <AccountProvider>
+        <ClosetProvider>
+          <SheetProvider>
+            <Root />
+          </SheetProvider>
+        </ClosetProvider>
+      </AccountProvider>
     </GestureHandlerRootView>
   );
 }

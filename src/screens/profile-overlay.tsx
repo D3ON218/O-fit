@@ -3,14 +3,17 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, V
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccountPanel } from '@/components/account-panel';
 import { Avatar } from '@/components/avatar';
-import { CloseIcon, EmptyClosetIcon, GearIcon, LogoutIcon, TrashIcon, UserIcon, VolumeIcon } from '@/components/icons';
+import { CloseIcon, CloudIcon, EmptyClosetIcon, GearIcon, LogoutIcon, TrashIcon, UserIcon, UsersIcon, VolumeIcon } from '@/components/icons';
 import { MorphLayer, Rise, type MorphHandle, type Rect } from '@/components/motion';
 import { ProfileForm } from '@/components/profile-form';
 import { useSheet } from '@/components/sheet';
 import { Mega, Round, Tap, Txt } from '@/components/ui';
 import type { Profile } from '@/data/types';
+import { useBack } from '@/lib/back';
 import { useCloset } from '@/store/closet';
+import { useAccount } from '@/sync/account';
 import { C, F, SIZES } from '@/theme';
 
 type Props = {
@@ -19,15 +22,18 @@ type Props = {
   /** The avatar in the tab bar, re-measured for the way back. */
   back: () => Promise<Rect | null>;
   onClosed: () => void;
+  /** Opens the profile manager (delete or merge profiles). */
+  onManage: () => void;
 };
 
-export function ProfileOverlay({ profile, from, back, onClosed }: Props) {
+export function ProfileOverlay({ profile, from, back, onClosed, onManage }: Props) {
   const insets = useSafeAreaInsets();
   const sheet = useSheet();
   const { items, favs, prefs, setPrefs, updateProfile, deleteProfile, clearCloset, signOut } = useCloset();
   const morph = useRef<MorphHandle>(null);
   const busy = useRef(true);
-  const [editing, setEditing] = useState(false);
+  const account = useAccount();
+  const [editing, setEditing] = useState<false | 'profile' | 'account'>(false);
 
   async function close(then?: () => void) {
     if (busy.current) return;
@@ -37,6 +43,11 @@ export function ProfileOverlay({ profile, from, back, onClosed }: Props) {
     onClosed();
     then?.();
   }
+
+  useBack(() => {
+    if (editing) setEditing(false);
+    else close();
+  });
 
   async function remove() {
     const ok = await sheet.confirm({
@@ -79,14 +90,18 @@ export function ProfileOverlay({ profile, from, back, onClosed }: Props) {
           showsVerticalScrollIndicator={false}>
           <Rise i={0} style={styles.head}>
             <Mega size={32} color={C.papel}>
-              {editing ? 'Mi perfil' : 'Perfil'}
+              {editing === 'account' ? 'O-fit Cloud' : editing ? 'Mi perfil' : 'Perfil'}
             </Mega>
             <Round label="Cerrar perfil" bg="rgba(255,255,255,0.16)" onPress={() => (editing ? setEditing(false) : close())}>
               <CloseIcon color={C.papel} />
             </Round>
           </Rise>
 
-          {editing ? (
+          {editing === 'account' ? (
+            <Animated.View entering={FadeIn.duration(220)} style={styles.formCard}>
+              <AccountPanel onSignedOut={() => close()} />
+            </Animated.View>
+          ) : editing ? (
             <Animated.View entering={FadeIn.duration(220)} style={styles.formCard}>
               <ProfileForm
                 initial={profile}
@@ -113,7 +128,21 @@ export function ProfileOverlay({ profile, from, back, onClosed }: Props) {
               </Rise>
 
               <Rise i={2} style={styles.group}>
-                <Row icon={<UserIcon color={C.tinta} />} label="Mi perfil" help="Nombre y foto" onPress={() => setEditing(true)} />
+                <Row icon={<UserIcon color={C.tinta} />} label="Mi perfil" help="Nombre y foto" onPress={() => setEditing('profile')} />
+                <Row
+                  icon={<UsersIcon color={C.tinta} />}
+                  label="Administrar perfiles"
+                  help="Eliminar o fusionar perfiles"
+                  onPress={() => close(onManage)}
+                />
+                {account.available && (
+                  <Row
+                    icon={<CloudIcon color={C.tinta} />}
+                    label="O-fit Cloud"
+                    help={account.user ? `${account.user.username ? '@' + account.user.username : account.user.email} · ${SYNC_HELP[account.sync]}` : 'Usa tu clóset en todos tus dispositivos'}
+                    onPress={() => setEditing('account')}
+                  />
+                )}
               </Rise>
 
               <Rise i={3} style={styles.group}>
@@ -172,6 +201,14 @@ export function ProfileOverlay({ profile, from, back, onClosed }: Props) {
     </MorphLayer>
   );
 }
+
+const SYNC_HELP = {
+  off: 'sin sincronizar',
+  connecting: 'conectando',
+  syncing: 'sincronizando',
+  synced: 'al día',
+  error: 'error, reintentando',
+} as const;
 
 function Row({ icon, label, help, danger, onPress }: { icon: ReactNode; label: string; help?: string; danger?: boolean; onPress: () => void }) {
   return (
